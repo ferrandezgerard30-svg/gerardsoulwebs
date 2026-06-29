@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Soul Webs · Panel de Gerard</title>
+<meta name="description" content="Panel interno de Soul Webs — agenda de reuniones y llamadas, y cola de demos." />
+<meta name="theme-color" content="#7c7268" />
+<meta name="color-scheme" content="light" />
+
+<!-- Add-to-homescreen / app feel on iPhone -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Soul Webs" />
+<link rel="icon" href="soul_webs_logo.jpg" />
+<link rel="apple-touch-icon" href="soul_webs_logo.jpg" />
+
+<!-- Open Graph -->
+<meta property="og:title" content="Soul Webs · Panel de Gerard" />
+<meta property="og:description" content="Agenda y cola de demos." />
+<meta property="og:image" content="soul_webs_logo.jpg" />
+<meta property="og:type" content="website" />
+
+<!-- Fonts: Fraunces (display), Geist (body), Geist Mono (meta), Fredoka (logotype) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --bone:#f1ece3;
+    --bone-2:#e8e1d6;
+    --pearl:#fdfbf7;
+    --greige:#7c7268;
+    --greige-2:#695f55;
+    --ebony:#2b2722;
+    --ebony-2:#5c554c;
+    --ebony-3:#857d72;
+    --accent:#7e5f3d;
+    --accent-2:#6c5033;
+    --accent-ink:#fbf7f0;
+    --accent-soft:rgba(126,95,61,.10);
+    --ok:#5c7a52;
+    --ok-soft:rgba(92,122,82,.12);
+    --line:rgba(60,50,38,.13);
+    --line-2:rgba(60,50,38,.07);
+    --shadow:0 1px 2px rgba(43,39,34,.05), 0 10px 30px -12px rgba(43,39,34,.18);
+    --shadow-sm:0 1px 2px rgba(43,39,34,.06);
+    --radius:20px;
+    --radius-sm:13px;
+    --radius-xs:10px;
+    --font-display:'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body:'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono:'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --font-mark:'Fredoka', var(--font-body);
+    --maxw:580px;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    color:var(--ebony);
+    background:
+      radial-gradient(120% 90% at 100% 0%, #f6f2ea 0%, var(--bone) 46%, var(--bone-2) 100%);
+    background-attachment:fixed;
+    line-height:1.5;
+    font-size:16px;
+    letter-spacing:-0.003em;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    min-height:100dvh;
+  }
+  /* subtle paper grain */
+  body::before{
+    content:"";
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity:.035; mix-blend-mode:multiply;
+  }
+
+  button, input, textarea, select{ font:inherit; color:inherit; }
+  button{ cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  a{ color:inherit; }
+  :focus-visible{ outline:2.5px solid var(--accent); outline-offset:2px; border-radius:6px; }
+
+  .wrap{ position:relative; z-index:1; width:100%; max-width:var(--maxw); margin:0 auto; padding:0 18px; }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:30;
+    backdrop-filter:saturate(140%) blur(12px);
+    -webkit-backdrop-filter:saturate(140%) blur(12px);
+    background:linear-gradient(to bottom, rgba(241,236,227,.92), rgba(241,236,227,.72));
+    border-bottom:1px solid var(--line-2);
+    padding-top:env(safe-area-inset-top);
+  }
+  .topbar-in{
+    display:flex; align-items:center; justify-content:space-between;
+    height:56px;
+  }
+  .mark{ display:flex; align-items:baseline; gap:7px; user-select:none; }
+  .mark .name{
+    font-family:var(--font-mark); font-weight:600; font-size:20px;
+    letter-spacing:.01em; color:var(--ebony); line-height:1;
+  }
+  .mark .dot{ width:5px; height:5px; border-radius:50%; background:var(--accent); transform:translateY(-3px); }
+  .mark .est{ font-family:var(--font-mono); font-size:10px; letter-spacing:.14em; color:var(--ebony-3); text-transform:uppercase; }
+
+  .status{
+    display:inline-flex; align-items:center; gap:7px;
+    font-family:var(--font-mono); font-size:11px; letter-spacing:.04em;
+    color:var(--ebony-2); padding:6px 10px; border-radius:999px;
+    background:var(--pearl); border:1px solid var(--line);
+  }
+  .pulse{ width:7px; height:7px; border-radius:50%; background:var(--ok); position:relative; }
+  .pulse::after{ content:""; position:absolute; inset:-4px; border-radius:50%; border:1.5px solid var(--ok); opacity:.5; animation:ring 2.4s ease-out infinite; }
+  .status.s-local .pulse, .status.s-wait .pulse{ background:#c08a3e; }
+  .status.s-local .pulse::after, .status.s-wait .pulse::after{ border-color:#c08a3e; }
+  .status.s-off .pulse{ background:#b0483c; }
+  .status.s-off .pulse::after{ display:none; }
+  .status.s-sync .pulse{ background:var(--ok); }
+  .status.s-sync .pulse::after{ border-color:var(--ok); }
+  @keyframes ring{ 0%{ transform:scale(.6); opacity:.6 } 100%{ transform:scale(1.7); opacity:0 } }
+
+  /* ---------- Hero ---------- */
+  .hero{ margin-top:22px; }
+  .hero-card{
+    position:relative; overflow:hidden;
+    background:linear-gradient(155deg, var(--greige) 0%, var(--greige-2) 100%);
+    color:var(--bone);
+    border-radius:var(--radius);
+    padding:24px 22px 22px;
+    box-shadow:var(--shadow);
+  }
+  .hero-card::after{
+    content:""; position:absolute; right:-60px; top:-70px; width:230px; height:230px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.10), rgba(255,255,255,0) 70%);
+    pointer-events:none;
+  }
+  .hi{ font-family:var(--font-display); font-weight:400; line-height:1.04; letter-spacing:-.02em; }
+  .hi .greet{ display:block; font-style:italic; font-weight:400; font-size:clamp(22px, 6.4vw, 28px); color:rgba(246,242,235,.86); }
+  .hi .who{ display:block; font-weight:500; font-size:clamp(34px, 10vw, 46px); margin-top:2px; }
+  .hero-meta{
+    margin-top:16px; display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px;
+  }
+  .hero-date{ font-size:14.5px; color:rgba(246,242,235,.92); }
+  .hero-clock{
+    font-family:var(--font-mono); font-size:14px; font-variant-numeric:tabular-nums;
+    color:var(--bone); background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.16);
+    padding:4px 10px; border-radius:999px; letter-spacing:.02em;
+  }
+  .hero-summary{
+    margin-top:16px; padding-top:15px; border-top:1px solid rgba(255,255,255,.16);
+    font-size:14.5px; color:rgba(246,242,235,.94);
+  }
+  .hero-summary b{ font-weight:600; color:#fff; }
+
+  /* ---------- Segmented tabs ---------- */
+  .seg{
+    position:sticky; top:calc(56px + env(safe-area-inset-top)); z-index:20;
+    margin:18px 0 4px;
+    display:grid; grid-template-columns:1fr 1fr; gap:5px;
+    background:rgba(232,225,214,.85); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    padding:5px; border-radius:14px; border:1px solid var(--line-2);
+  }
+  .seg button{
+    border:none; background:transparent; color:var(--ebony-2);
+    font-weight:600; font-size:14.5px; padding:10px 8px; border-radius:10px;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    transition:background .2s ease, color .2s ease, box-shadow .2s ease;
+    min-height:44px;
+  }
+  .seg button .ic{ width:17px; height:17px; }
+  .seg button .badge{
+    font-family:var(--font-mono); font-size:11px; min-width:18px; height:18px; padding:0 5px;
+    display:inline-flex; align-items:center; justify-content:center; border-radius:9px;
+    background:var(--line); color:var(--ebony-2);
+  }
+  .seg button[aria-selected="true"]{
+    background:var(--pearl); color:var(--ebony); box-shadow:var(--shadow-sm);
+  }
+  .seg button[aria-selected="true"] .badge{ background:var(--accent-soft); color:var(--accent-2); }
+
+  /* ---------- Sections ---------- */
+  main{ padding-bottom:calc(40px + env(safe-area-inset-bottom)); }
+  .view{ animation:rise .45s cubic-bezier(.2,.7,.3,1) both; }
+  .view[hidden]{ display:none; }
+
+  .card{
+    background:var(--pearl); border:1px solid var(--line);
+    border-radius:var(--radius); box-shadow:var(--shadow-sm);
+    padding:18px; margin-top:14px;
+  }
+  .card-head{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .card-head .ic{ width:18px; height:18px; color:var(--accent); }
+  .card-head h2{ font-family:var(--font-display); font-weight:500; font-size:19px; letter-spacing:-.01em; margin:0; }
+  .card-head .hint{ font-size:13px; color:var(--ebony-3); margin:2px 0 0; }
+
+  /* ---------- Form ---------- */
+  .field{ margin-bottom:13px; }
+  .field:last-of-type{ margin-bottom:0; }
+  label.lab{ display:block; font-size:12.5px; font-weight:600; color:var(--ebony-2); margin:0 0 6px 2px; letter-spacing:.005em; }
+  .control{
+    width:100%; font-size:16px; /* 16px = no iOS zoom on focus */
+    background:#fff; border:1.5px solid var(--line); border-radius:var(--radius-sm);
+    padding:13px 14px; color:var(--ebony); transition:border-color .15s ease, box-shadow .15s ease;
+    min-height:48px; appearance:none; -webkit-appearance:none;
+  }
+  .control::placeholder{ color:#b3a89a; }
+  .control:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3.5px var(--accent-soft); }
+  textarea.control{ resize:vertical; min-height:50px; line-height:1.45; }
+  .row{ display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+
+  .typeseg{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .typeseg button{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border:1.5px solid var(--line); background:#fff; color:var(--ebony-2);
+    border-radius:var(--radius-sm); padding:11px; font-weight:600; font-size:14.5px; min-height:48px;
+    transition:border-color .15s, background .15s, color .15s;
+  }
+  .typeseg button .ic{ width:17px; height:17px; }
+  .typeseg button[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent-2); }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    width:100%; border:none; border-radius:var(--radius-sm);
+    background:var(--accent); color:var(--accent-ink);
+    font-weight:600; font-size:15.5px; padding:14px; min-height:52px;
+    box-shadow:0 2px 10px -2px rgba(126,95,61,.5);
+    transition:background .15s ease, transform .08s ease, box-shadow .15s ease;
+  }
+  .btn .ic{ width:18px; height:18px; }
+  .btn:hover{ background:var(--accent-2); }
+  .btn:active{ transform:scale(.985); }
+  .btn:disabled{ background:#c8bdac; box-shadow:none; cursor:not-allowed; color:#fbf7f0; }
+  .btn.full-mt{ margin-top:15px; }
+
+  /* demo composer (single field, prominent) */
+  .composer{ display:flex; gap:10px; align-items:stretch; }
+  .composer .control{ flex:1; }
+  .composer .btn{ width:auto; flex:0 0 auto; padding:14px 16px; }
+  .composer .btn .lbl{ display:inline; }
+  @media (max-width:380px){
+    .composer{ flex-direction:column; }
+    .composer .btn{ width:100%; }
+  }
+
+  /* ---------- Lists ---------- */
+  .list-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin:22px 2px 4px;
+  }
+  .list-head h3{ font-family:var(--font-display); font-weight:500; font-size:16px; margin:0; color:var(--ebony); }
+  .count{ font-family:var(--font-mono); font-size:12px; color:var(--ebony-3); letter-spacing:.02em; }
+  .count b{ color:var(--accent-2); font-weight:600; }
+
+  .daygroup{ margin-top:14px; }
+  .daylabel{
+    display:flex; align-items:center; gap:9px; margin:0 2px 9px;
+    font-family:var(--font-mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ebony-3);
+  }
+  .daylabel::after{ content:""; flex:1; height:1px; background:var(--line-2); }
+  .daylabel.is-today{ color:var(--accent-2); }
+  .daylabel.is-today::after{ background:linear-gradient(to right, var(--accent-soft), transparent); }
+
+  .item{
+    display:flex; align-items:flex-start; gap:13px;
+    background:var(--pearl); border:1px solid var(--line); border-radius:var(--radius-sm);
+    padding:13px 13px 13px 14px; margin-bottom:9px; box-shadow:var(--shadow-sm);
+    animation:rise .35s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .item.today{ border-color:rgba(126,95,61,.32); background:linear-gradient(180deg, rgba(126,95,61,.045), var(--pearl) 60%); }
+
+  .when{
+    flex:0 0 auto; text-align:center; min-width:54px;
+    padding-right:13px; border-right:1px solid var(--line-2);
+  }
+  .when .t{ font-family:var(--font-mono); font-size:15px; font-weight:500; color:var(--ebony); font-variant-numeric:tabular-nums; }
+  .when .mer{ font-size:10px; color:var(--ebony-3); margin-top:1px; text-transform:uppercase; letter-spacing:.08em; }
+
+  .ibody{ flex:1; min-width:0; padding-top:1px; }
+  .ititle{ font-size:15.5px; font-weight:600; color:var(--ebony); word-break:break-word; line-height:1.3; }
+  .imeta{ display:flex; align-items:center; gap:7px; margin-top:4px; font-size:12.5px; color:var(--ebony-2); }
+  .iphone{ margin-top:5px; }
+  .iphone .tphone{ font-size:13.5px; }
+  .tag{
+    display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600;
+    padding:3px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent-2);
+  }
+  .tag .ic{ width:12px; height:12px; }
+  .tag.call{ background:rgba(92,122,82,.12); color:#456b3c; }
+  .inote{ margin-top:6px; font-size:13px; color:var(--ebony-2); line-height:1.4; word-break:break-word; }
+
+  .iact{ flex:0 0 auto; display:flex; gap:6px; align-items:center; }
+  .iconbtn{
+    width:38px; height:38px; border-radius:11px; border:1px solid var(--line);
+    background:#fff; color:var(--ebony-2); display:inline-flex; align-items:center; justify-content:center;
+    transition:background .15s, color .15s, border-color .15s, transform .08s;
+  }
+  .iconbtn .ic{ width:17px; height:17px; }
+  .iconbtn:hover{ background:var(--bone); }
+  .iconbtn:active{ transform:scale(.92); }
+  .iconbtn.done{ color:var(--ok); border-color:rgba(92,122,82,.3); }
+  .iconbtn.done:hover{ background:var(--ok-soft); }
+  .iconbtn.del:hover{ background:rgba(176,72,60,.08); color:#9c4136; border-color:rgba(176,72,60,.25); }
+
+  /* demo queue tickets */
+  .ticket{
+    display:flex; align-items:center; gap:13px;
+    background:var(--pearl); border:1px solid var(--line); border-radius:var(--radius-sm);
+    padding:12px 12px 12px 0; margin-bottom:9px; box-shadow:var(--shadow-sm);
+    animation:rise .35s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .qno{
+    flex:0 0 auto; width:46px; align-self:stretch; display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-mono); font-size:14px; font-weight:500; color:var(--accent-2);
+    background:var(--accent-soft); border-radius:var(--radius-sm) 0 0 var(--radius-sm);
+    font-variant-numeric:tabular-nums;
+  }
+  .tbody{ flex:1; min-width:0; }
+  .tname{ font-size:15.5px; font-weight:600; color:var(--ebony); word-break:break-word; line-height:1.3; }
+  .tmeta{ font-family:var(--font-mono); font-size:11.5px; color:var(--ebony-3); margin-top:4px; letter-spacing:.01em; }
+  .tphone{ color:var(--accent-2); text-decoration:none; font-weight:500; white-space:nowrap; }
+  .tphone:hover{ text-decoration:underline; }
+  .ic-xs{ width:11px; height:11px; vertical-align:-1px; margin-right:3px; }
+  .ticket.is-done .tphone{ color:var(--ebony-3); }
+
+  .ticket.is-done{ background:#f6f3ee; border-color:var(--line-2); }
+  .ticket.is-done .qno{ background:var(--ok-soft); color:var(--ok); }
+  .ticket.is-done .tname{ color:var(--ebony-3); text-decoration:line-through; text-decoration-color:rgba(92,122,82,.5); }
+
+  .done-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin:24px 2px 4px;
+  }
+  .done-head h3{ font-family:var(--font-display); font-weight:500; font-size:16px; margin:0; color:var(--ebony-2); display:flex; align-items:center; gap:8px; }
+  .done-head h3 .ic{ width:15px; height:15px; color:var(--ok); }
+  .linkbtn{
+    background:none; border:none; font-family:var(--font-mono); font-size:11.5px; letter-spacing:.03em;
+    color:var(--ebony-3); padding:6px 8px; border-radius:8px;
+  }
+  .linkbtn:hover{ color:var(--accent-2); background:var(--accent-soft); }
+
+  /* empty states */
+  .empty{
+    text-align:center; padding:30px 18px; border:1.5px dashed var(--line);
+    border-radius:var(--radius); margin-top:14px; background:rgba(253,251,247,.5);
+  }
+  .empty .ic{ width:26px; height:26px; color:var(--ebony-3); margin-bottom:10px; }
+  .empty p{ margin:0; color:var(--ebony-2); font-size:14.5px; }
+  .empty p.sub{ margin-top:4px; font-size:13px; color:var(--ebony-3); }
+
+  /* footer */
+  footer{
+    margin-top:34px; padding:22px 0 calc(26px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line-2); text-align:center;
+  }
+  footer .fmark{ font-family:var(--font-mark); font-weight:600; font-size:15px; color:var(--ebony-2); }
+  footer .fsub{ font-size:12px; color:var(--ebony-3); margin-top:3px; }
+  footer a{ color:var(--accent-2); text-decoration:none; font-weight:500; }
+  footer a:hover{ text-decoration:underline; }
+
+  /* toast */
+  .toast{
+    position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px);
+    z-index:60; background:var(--ebony); color:var(--bone);
+    border-radius:14px; padding:12px 14px; box-shadow:0 12px 36px -8px rgba(0,0,0,.4);
+    display:flex; align-items:center; gap:14px; font-size:14px; max-width:calc(100vw - 36px);
+    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s cubic-bezier(.2,.7,.3,1);
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+  .toast button{ background:none; border:none; color:#e6b98a; font-weight:600; font-size:14px; padding:4px 2px; white-space:nowrap; }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(10px) } to{ opacity:1; transform:translateY(0) } }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+    .pulse::after{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="mark" aria-label="Soul Webs">
+      <span class="name">soul webs</span><span class="dot" aria-hidden="true"></span>
+      <span class="est">est. 2022</span>
+    </div>
+    <span class="status s-local" id="status"><span class="pulse" aria-hidden="true"></span> <span id="status-label">Panel interno</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Hero -->
+  <section class="hero" aria-label="Resumen">
+    <div class="hero-card">
+      <h1 class="hi">
+        <span class="greet" id="greet">Hola,</span>
+        <span class="who">Gerard</span>
+      </h1>
+      <div class="hero-meta">
+        <span class="hero-date" id="date">—</span>
+        <span class="hero-clock" id="clock" aria-label="Hora actual">--:--:--</span>
+      </div>
+      <p class="hero-summary" id="summary">Tu jornada empieza aquí.</p>
+    </div>
+  </section>
+
+  <!-- Tabs -->
+  <nav class="seg" role="tablist" aria-label="Secciones">
+    <button role="tab" id="tab-agenda" aria-selected="true" aria-controls="view-agenda" data-tab="agenda">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+      Agenda <span class="badge" id="badge-agenda">0</span>
+    </button>
+    <button role="tab" id="tab-demos" aria-selected="false" aria-controls="view-demos" data-tab="demos">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2.4"/></svg>
+      Demos <span class="badge" id="badge-demos">0</span>
+    </button>
+  </nav>
+
+  <!-- ============ AGENDA ============ -->
+  <section class="view" id="view-agenda" role="tabpanel" aria-labelledby="tab-agenda">
+
+    <div class="card">
+      <div class="card-head">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <div>
+          <h2>Nueva cita</h2>
+          <p class="hint">Apunta una reunión o una llamada.</p>
+        </div>
+      </div>
+
+      <form id="form-appt" novalidate>
+        <div class="field">
+          <label class="lab" for="ap-title">Lugar o título</label>
+          <input class="control" id="ap-title" type="text" placeholder="Ej. Peluquería Lola" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label class="lab" for="ap-phone">Teléfono del sitio <span style="color:var(--ebony-3);font-weight:400">(opcional)</span></label>
+          <input class="control" id="ap-phone" type="tel" inputmode="tel" placeholder="614 14 14 69" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label class="lab" id="lab-type">Tipo</label>
+          <div class="typeseg" role="group" aria-labelledby="lab-type">
+            <button type="button" id="type-meeting" aria-pressed="true" data-type="meeting">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 19v-1.5A3.5 3.5 0 0 0 12.5 14h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.2"/><path d="M20 19v-1.4a3.5 3.5 0 0 0-2.6-3.4M16.5 5.2a3.2 3.2 0 0 1 0 5.6"/></svg>
+              Reunión
+            </button>
+            <button type="button" id="type-call" aria-pressed="false" data-type="call">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l1.5 4-2 1.5a12 12 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg>
+              Llamada
+            </button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label class="lab" for="ap-date">Fecha</label>
+            <input class="control" id="ap-date" type="date" required />
+          </div>
+          <div class="field">
+            <label class="lab" for="ap-time">Hora</label>
+            <input class="control" id="ap-time" type="time" required />
+          </div>
+        </div>
+
+        <button class="btn full-mt" type="submit" id="btn-appt">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Añadir a la agenda
+        </button>
+      </form>
+    </div>
+
+    <div class="list-head">
+      <h3>Próximas citas</h3>
+      <span class="count" id="agenda-count"></span>
+    </div>
+    <div id="agenda-list" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ DEMOS ============ -->
+  <section class="view" id="view-demos" role="tabpanel" aria-labelledby="tab-demos" hidden>
+
+    <div class="card">
+      <div class="card-head">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 17v2.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>
+        <div>
+          <h2>Apuntar demo</h2>
+          <p class="hint">El nombre, el teléfono, o los dos.</p>
+        </div>
+      </div>
+
+      <form id="form-demo" novalidate>
+        <div class="field">
+          <label class="lab" for="demo-name">Nombre del sitio</label>
+          <input class="control" id="demo-name" type="text" placeholder="Peluquería Lola" autocomplete="off" enterkeyhint="next" />
+        </div>
+        <div class="field">
+          <label class="lab" for="demo-phone">Teléfono</label>
+          <input class="control" id="demo-phone" type="tel" inputmode="tel" placeholder="614 14 14 69" autocomplete="off" enterkeyhint="done" />
+        </div>
+        <button class="btn full-mt" type="submit" id="btn-demo">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Añadir a la cola
+        </button>
+      </form>
+    </div>
+
+    <div class="list-head">
+      <h3>En cola</h3>
+      <span class="count" id="queue-count"></span>
+    </div>
+    <div id="queue-list" aria-live="polite"></div>
+
+    <div id="done-block" hidden>
+      <div class="done-head">
+        <h3>
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg>
+          Completadas
+        </h3>
+        <button class="linkbtn" id="clear-done" type="button">Vaciar completadas</button>
+      </div>
+      <div id="done-list"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="fmark">soul webs</div>
+    <div class="fsub">Hecho con oficio · <a href="https://soulwebsites.com" target="_blank" rel="noopener">soulwebsites.com</a></div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toast-msg"></span>
+  <button id="toast-action" type="button">Deshacer</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     SINCRONIZACIÓN EN LA NUBE (Supabase)
+     Pega aquí los datos de tu proyecto para que la agenda y las
+     demos se sincronicen entre TODOS los dispositivos en tiempo real.
+     Si los dejas vacíos, la app funciona solo en este dispositivo.
+     Instrucciones paso a paso en el README.
+     ========================================================= */
+  var CONFIG = {
+    SUPABASE_URL: "https://lzqycfgbomhvbgmdlmsm.supabase.co",
+    SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6cXljZmdib21odmJnbWRsbXNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1Nzc1MDIsImV4cCI6MjA5ODE1MzUwMn0.7B6e7RIimOe52hSLROfKf1NCMZQGi3DVDgbPZ2p3nyA"
+  };
+
+  var SYNC = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && window.supabase);
+  var sb = SYNC ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
+
+  /* ---------- storage (localStorage + safe in-memory fallback) ---------- */
+  var store = (function(){
+    var ok = true, mem = {};
+    try { var k="__sw__"; localStorage.setItem(k,"1"); localStorage.removeItem(k); }
+    catch(e){ ok = false; }
+    return {
+      get: function(key){
+        if(ok){ try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; }catch(e){} }
+        return (key in mem) ? mem[key] : null;
+      },
+      set: function(key,val){
+        if(ok){ try{ localStorage.setItem(key, JSON.stringify(val)); return; }catch(e){} }
+        mem[key] = val;
+      }
+    };
+  })();
+
+  var KEY_A = "sw.appts.v1", KEY_D = "sw.demos.v1";
+  var appts = [];
+  var demos = [];
+  function saveA(){ store.set(KEY_A, appts); }
+  function saveD(){ store.set(KEY_D, demos); }
+
+  /* ---------- row mappers (camelCase app <-> snake_case DB) ---------- */
+  function apptToRow(a){ return { id:a.id, title:a.title, type:a.type, event_date:a.date, event_time:a.time, phone:a.phone||"", created_at:new Date(a.createdAt||Date.now()).toISOString() }; }
+  function apptFromRow(r){ return { id:r.id, title:r.title||"", type:r.type||"meeting", date:r.event_date, time:r.event_time, phone:r.phone||"", createdAt:r.created_at?new Date(r.created_at).getTime():Date.now() }; }
+  function demoToRow(d){ return { id:d.id, name:d.name||"", phone:d.phone||"", done:!!d.done, created_at:new Date(d.createdAt||Date.now()).toISOString(), done_at:d.doneAt?new Date(d.doneAt).toISOString():null }; }
+  function demoFromRow(r){ return { id:r.id, name:r.name||"", phone:r.phone||"", done:!!r.done, createdAt:r.created_at?new Date(r.created_at).getTime():Date.now(), doneAt:r.done_at?new Date(r.done_at).getTime():null }; }
+
+  /* ---------- data layer: Supabase when configured, else localStorage ---------- */
+  function warnSync(e){ if(e) console.warn("[sync]", e); setStatus("offline"); }
+
+  async function loadAll(){
+    if(SYNC){
+      try{
+        var ra = await sb.from("appointments").select("*");
+        if(!ra.error && ra.data) appts = ra.data.map(apptFromRow);
+        var rd = await sb.from("demos").select("*");
+        if(!rd.error && rd.data) demos = rd.data.map(demoFromRow);
+        setStatus("synced");
+      }catch(e){ warnSync(e); }
+    } else {
+      appts = store.get(KEY_A) || [];
+      demos = store.get(KEY_D) || [];
+    }
+  }
+  async function refetchDemos(){
+    if(!SYNC) return;
+    try{ var r = await sb.from("demos").select("*"); if(!r.error && r.data){ demos = r.data.map(demoFromRow); renderDemos(); renderSummary(); setStatus("synced"); } }
+    catch(e){ warnSync(e); }
+  }
+  async function refetchAppts(){
+    if(!SYNC) return;
+    try{ var r = await sb.from("appointments").select("*"); if(!r.error && r.data){ appts = r.data.map(apptFromRow); renderAgenda(); renderSummary(); setStatus("synced"); } }
+    catch(e){ warnSync(e); }
+  }
+
+  // write-through ops (UI already updated optimistically by callers)
+  function dbInsertAppt(a){ if(SYNC){ sb.from("appointments").insert(apptToRow(a)).then(function(r){ if(r.error) warnSync(r.error); }); } else saveA(); }
+  function dbDeleteAppt(id){ if(SYNC){ sb.from("appointments").delete().eq("id", id).then(function(r){ if(r.error) warnSync(r.error); }); } else saveA(); }
+  function dbInsertDemo(d){ if(SYNC){ sb.from("demos").insert(demoToRow(d)).then(function(r){ if(r.error) warnSync(r.error); }); } else saveD(); }
+  function dbInsertDemos(arr){ if(SYNC){ sb.from("demos").insert(arr.map(demoToRow)).then(function(r){ if(r.error) warnSync(r.error); }); } else saveD(); }
+  function dbUpdateDemo(id, patch){ if(SYNC){ sb.from("demos").update(patch).eq("id", id).then(function(r){ if(r.error) warnSync(r.error); }); } else saveD(); }
+  function dbDeleteDemo(id){ if(SYNC){ sb.from("demos").delete().eq("id", id).then(function(r){ if(r.error) warnSync(r.error); }); } else saveD(); }
+  function dbDeleteDoneDemos(){ if(SYNC){ sb.from("demos").delete().eq("done", true).then(function(r){ if(r.error) warnSync(r.error); }); } else saveD(); }
+
+  function subscribeRealtime(){
+    try{
+      sb.channel("sw-demos").on("postgres_changes", { event:"*", schema:"public", table:"demos" }, refetchDemos).subscribe();
+      sb.channel("sw-appts").on("postgres_changes", { event:"*", schema:"public", table:"appointments" }, refetchAppts).subscribe();
+    }catch(e){ warnSync(e); }
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden){ refetchDemos(); refetchAppts(); } });
+    window.addEventListener("online", function(){ refetchDemos(); refetchAppts(); });
+  }
+
+  function setStatus(state){
+    var el = $("status"), lbl = $("status-label"); if(!el || !lbl) return;
+    el.classList.remove("s-sync","s-local","s-wait","s-off");
+    if(state==="synced"){ el.classList.add("s-sync"); lbl.textContent = "Sincronizado"; }
+    else if(state==="connecting"){ el.classList.add("s-wait"); lbl.textContent = "Conectando…"; }
+    else if(state==="offline"){ el.classList.add("s-off"); lbl.textContent = "Sin conexión"; }
+    else { el.classList.add("s-local"); lbl.textContent = "Solo este dispositivo"; }
+  }
+
+  /* ---------- helpers ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  function uid(){
+    try { if (crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(e){}
+    return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+  function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+    return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
+  function pad(n){ return String(n).padStart(2,"0"); }
+  function localYMD(d){ d = d || new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function todayYMD(){ return localYMD(new Date()); }
+  function tomorrowYMD(){ var d=new Date(); d.setDate(d.getDate()+1); return localYMD(d); }
+
+  function dayLabel(ymd){
+    if(ymd === todayYMD()) return "Hoy";
+    if(ymd === tomorrowYMD()) return "Mañana";
+    var p = ymd.split("-");
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    return cap(d.toLocaleDateString("es-ES",{weekday:"long", day:"numeric", month:"long"}));
+  }
+  function prettyTime(hhmm){ return hhmm; } // 24h, already clean for ES
+
+  /* ---------- live clock + greeting + date ---------- */
+  function tick(){
+    var now = new Date();
+    $("clock").textContent = now.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    $("date").textContent = cap(now.toLocaleDateString("es-ES",{weekday:"long", day:"numeric", month:"long"}));
+    var h = now.getHours();
+    $("greet").textContent = (h>=6 && h<12) ? "Buenos días,"
+                           : (h>=12 && h<20) ? "Buenas tardes,"
+                           : "Buenas noches,";
+  }
+  setInterval(tick, 1000); tick();
+
+  /* ---------- toast w/ undo ---------- */
+  var toastTimer = null, undoFn = null;
+  function showToast(msg, onUndo){
+    var t = $("toast"), action = $("toast-action");
+    $("toast-msg").textContent = msg;
+    undoFn = onUndo || null;
+    action.style.display = onUndo ? "inline" : "none";
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); undoFn = null; }, 4500);
+  }
+  $("toast-action").addEventListener("click", function(){
+    if(undoFn){ undoFn(); }
+    $("toast").classList.remove("show"); undoFn = null; clearTimeout(toastTimer);
+  });
+
+  /* ---------- SVG snippets ---------- */
+  var ICON = {
+    meeting:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1.5A3.5 3.5 0 0 0 12.5 14h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.2"/><path d="M20 19v-1.4a3.5 3.5 0 0 0-2.6-3.4M16.5 5.2a3.2 3.2 0 0 1 0 5.6"/></svg>',
+    call:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l1.5 4-2 1.5a12 12 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg>',
+    check:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17l9-10"/></svg>',
+    x:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    undo:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M4 12h11a5 5 0 0 1 0 10h-1"/></svg>',
+    cal:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>',
+    inbox:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l2-7h12l2 7v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4l1 2h6l1-2h4"/></svg>',
+    phoneSm:'<svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l1.5 4-2 1.5a12 12 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg>'
+  };
+
+  /* ============ AGENDA ============ */
+  var selectedType = "meeting";
+  function setType(t){
+    selectedType = t;
+    $("type-meeting").setAttribute("aria-pressed", t==="meeting" ? "true":"false");
+    $("type-call").setAttribute("aria-pressed", t==="call" ? "true":"false");
+  }
+  $("type-meeting").addEventListener("click", function(){ setType("meeting"); });
+  $("type-call").addEventListener("click", function(){ setType("call"); });
+
+  // sensible defaults
+  $("ap-date").value = todayYMD();
+  $("ap-date").min = todayYMD();
+  (function(){ var n=new Date(); $("ap-time").value = pad(n.getHours())+":"+pad(n.getMinutes()); })();
+
+  $("form-appt").addEventListener("submit", function(e){
+    e.preventDefault();
+    var title = $("ap-title").value.trim();
+    var phone = $("ap-phone").value.trim();
+    var date = $("ap-date").value;
+    var time = $("ap-time").value;
+    if(!title && !phone){ $("ap-title").focus(); return; }
+    if(!date || !time){ (!date?$("ap-date"):$("ap-time")).focus(); return; }
+    var newAppt = { id:uid(), title:title, type:selectedType, date:date, time:time, phone:phone, createdAt:Date.now() };
+    appts.push(newAppt);
+    e.target.reset();
+    $("ap-date").value = todayYMD();
+    (function(){ var n=new Date(); $("ap-time").value = pad(n.getHours())+":"+pad(n.getMinutes()); })();
+    setType("meeting");
+    renderAgenda(); renderSummary();
+    dbInsertAppt(newAppt);
+    showToast("Cita añadida a la agenda");
+  });
+
+  function renderAgenda(){
+    var list = $("agenda-list");
+    var upcoming = appts.filter(function(a){ return a.date >= todayYMD(); })
+                        .sort(function(a,b){ return (a.date+a.time).localeCompare(b.date+b.time); });
+
+    $("badge-agenda").textContent = upcoming.length;
+    $("agenda-count").innerHTML = upcoming.length
+      ? "<b>"+upcoming.length+"</b> "+(upcoming.length===1?"cita":"citas")
+      : "";
+
+    if(!upcoming.length){
+      list.innerHTML =
+        '<div class="empty">'+ICON.cal+
+        '<p>Tu agenda está despejada.</p>'+
+        '<p class="sub">Añade tu primera cita arriba.</p></div>';
+      return;
+    }
+
+    // group by day
+    var groups = {}, order = [];
+    upcoming.forEach(function(a){ if(!groups[a.date]){ groups[a.date]=[]; order.push(a.date); } groups[a.date].push(a); });
+
+    var html = "";
+    order.forEach(function(ymd){
+      var isToday = ymd === todayYMD();
+      html += '<div class="daygroup"><div class="daylabel'+(isToday?' is-today':'')+'">'+esc(dayLabel(ymd))+'</div>';
+      groups[ymd].forEach(function(a){
+        var isCall = a.type === "call";
+        html +=
+          '<div class="item'+(isToday?' today':'')+'">'+
+            '<div class="when"><div class="t">'+esc(prettyTime(a.time))+'</div><div class="mer">'+(isCall?"llam.":"reun.")+'</div></div>'+
+            '<div class="ibody">'+
+              '<div class="ititle">'+esc(a.title || "(sin título)")+'</div>'+
+              (a.phone ? '<div class="iphone"><a class="tphone" href="'+telHref(a.phone)+'">'+ICON.phoneSm+esc(a.phone)+'</a></div>' : '')+
+              '<div class="imeta"><span class="tag '+(isCall?'call':'')+'">'+(isCall?ICON.call:ICON.meeting)+(isCall?'Llamada':'Reunión')+'</span></div>'+
+            '</div>'+
+            '<div class="iact">'+
+              '<button class="iconbtn done" data-done-appt="'+a.id+'" aria-label="Marcar como hecha y quitar">'+ICON.check+'</button>'+
+              '<button class="iconbtn del" data-del-appt="'+a.id+'" aria-label="Eliminar cita">'+ICON.x+'</button>'+
+            '</div>'+
+          '</div>';
+      });
+      html += '</div>';
+    });
+    list.innerHTML = html;
+  }
+
+  function removeAppt(id, msg){
+    var idx = appts.findIndex(function(a){ return a.id===id; });
+    if(idx<0) return;
+    var removed = appts[idx], pos = idx;
+    appts.splice(idx,1); renderAgenda(); renderSummary(); dbDeleteAppt(removed.id);
+    showToast(msg || "Cita quitada", function(){
+      appts.splice(Math.min(pos, appts.length), 0, removed); renderAgenda(); renderSummary(); dbInsertAppt(removed);
+    });
+  }
+
+  $("agenda-list").addEventListener("click", function(e){
+    var done = e.target.closest("[data-done-appt]");
+    var del = e.target.closest("[data-del-appt]");
+    if(done) removeAppt(done.getAttribute("data-done-appt"), "Cita completada");
+    else if(del) removeAppt(del.getAttribute("data-del-appt"), "Cita eliminada");
+  });
+
+  /* ============ DEMOS ============ */
+  function demoName(d){ return (d.name || d.label || "").trim(); }
+  function demoPhone(d){ return (d.phone || "").trim(); }
+  function telHref(p){ return "tel:" + p.replace(/[^\d+]/g, ""); }
+
+  $("form-demo").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("demo-name").value.trim();
+    var phone = $("demo-phone").value.trim();
+    if(!name && !phone){ $("demo-name").focus(); return; }
+    var newDemo = { id:uid(), name:name, phone:phone, createdAt:Date.now(), done:false, doneAt:null };
+    demos.push(newDemo);
+    $("demo-name").value = ""; $("demo-phone").value = "";
+    $("demo-name").focus();
+    renderDemos(); renderSummary();
+    dbInsertDemo(newDemo);
+    showToast("Demo añadida a la cola");
+  });
+
+  // shared body markup for a demo ticket (name as title, phone as tappable link)
+  function demoBody(d, label, ts){
+    var nm = demoName(d), ph = demoPhone(d);
+    var phoneLink = ph ? '<a class="tphone" href="'+telHref(ph)+'">'+ICON.phoneSm+esc(ph)+'</a>' : '';
+    var titleHtml, phoneMeta = '';
+    if(nm){ titleHtml = esc(nm); if(ph) phoneMeta = phoneLink + ' · '; }
+    else if(ph){ titleHtml = phoneLink; }
+    else { titleHtml = '(sin nombre)'; }
+    return '<div class="tbody"><div class="tname">'+titleHtml+'</div>'+
+           '<div class="tmeta">'+phoneMeta+esc(label+" "+fmtAdded(ts))+'</div></div>';
+  }
+
+  function fmtAdded(ts){
+    var d = new Date(ts);
+    if(localYMD(d) === todayYMD()){
+      return "Hoy · " + d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+    }
+    return d.toLocaleDateString("es-ES",{day:"numeric",month:"short"}) + " · " +
+           d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+  }
+
+  function renderDemos(){
+    var active = demos.filter(function(d){ return !d.done; }).sort(function(a,b){ return a.createdAt-b.createdAt; });
+    var done = demos.filter(function(d){ return d.done; }).sort(function(a,b){ return (b.doneAt||0)-(a.doneAt||0); });
+
+    $("badge-demos").textContent = active.length;
+    $("queue-count").innerHTML = active.length ? "<b>"+active.length+"</b> en cola" : "";
+
+    // active queue
+    var ql = $("queue-list");
+    if(!active.length){
+      ql.innerHTML =
+        '<div class="empty">'+ICON.inbox+
+        '<p>La cola está vacía.</p>'+
+        '<p class="sub">Apunta el primer sitio arriba.</p></div>';
+    } else {
+      ql.innerHTML = active.map(function(d, i){
+        return '<div class="ticket">'+
+          '<div class="qno">'+(i+1)+'</div>'+
+          demoBody(d, "Añadida", d.createdAt)+
+          '<div class="iact" style="padding-right:2px">'+
+            '<button class="iconbtn done" data-done-demo="'+d.id+'" aria-label="Marcar demo como hecha">'+ICON.check+'</button>'+
+            '<button class="iconbtn del" data-del-demo="'+d.id+'" aria-label="Eliminar demo">'+ICON.x+'</button>'+
+          '</div>'+
+        '</div>';
+      }).join("");
+    }
+
+    // done section
+    var block = $("done-block"), dl = $("done-list");
+    if(!done.length){
+      block.hidden = true; dl.innerHTML = "";
+    } else {
+      block.hidden = false;
+      dl.innerHTML = done.map(function(d){
+        return '<div class="ticket is-done">'+
+          '<div class="qno">'+ICON.check+'</div>'+
+          demoBody(d, "Completada", d.doneAt||d.createdAt)+
+          '<div class="iact" style="padding-right:2px">'+
+            '<button class="iconbtn" data-undo-demo="'+d.id+'" aria-label="Devolver a la cola">'+ICON.undo+'</button>'+
+            '<button class="iconbtn del" data-del-demo="'+d.id+'" aria-label="Eliminar demo">'+ICON.x+'</button>'+
+          '</div>'+
+        '</div>';
+      }).join("");
+    }
+  }
+
+  function findDemo(id){ return demos.find(function(d){ return d.id===id; }); }
+
+  $("view-demos").addEventListener("click", function(e){
+    var doneBtn = e.target.closest("[data-done-demo]");
+    var undoBtn = e.target.closest("[data-undo-demo]");
+    var delBtn = e.target.closest("[data-del-demo]");
+
+    if(doneBtn){
+      var d = findDemo(doneBtn.getAttribute("data-done-demo"));
+      if(d){ d.done = true; d.doneAt = Date.now(); renderDemos(); renderSummary();
+        dbUpdateDemo(d.id, { done:true, done_at:new Date(d.doneAt).toISOString() });
+        showToast("Demo completada", function(){ d.done=false; d.doneAt=null; renderDemos(); renderSummary(); dbUpdateDemo(d.id, { done:false, done_at:null }); }); }
+    } else if(undoBtn){
+      var u = findDemo(undoBtn.getAttribute("data-undo-demo"));
+      if(u){ u.done=false; u.doneAt=null; renderDemos(); renderSummary(); dbUpdateDemo(u.id, { done:false, done_at:null }); showToast("Demo devuelta a la cola"); }
+    } else if(delBtn){
+      var id = delBtn.getAttribute("data-del-demo");
+      var idx = demos.findIndex(function(x){ return x.id===id; });
+      if(idx>=0){
+        var removed = demos[idx], pos = idx;
+        demos.splice(idx,1); renderDemos(); renderSummary(); dbDeleteDemo(removed.id);
+        showToast("Demo eliminada", function(){ demos.splice(Math.min(pos,demos.length),0,removed); renderDemos(); renderSummary(); dbInsertDemo(removed); });
+      }
+    }
+  });
+
+  $("clear-done").addEventListener("click", function(){
+    var doneOnes = demos.filter(function(d){ return d.done; });
+    if(!doneOnes.length) return;
+    demos = demos.filter(function(d){ return !d.done; });
+    renderDemos(); renderSummary(); dbDeleteDoneDemos();
+    showToast("Completadas vaciadas", function(){
+      doneOnes.forEach(function(d){ demos.push(d); }); renderDemos(); renderSummary(); dbInsertDemos(doneOnes);
+    });
+  });
+
+  /* ---------- summary ---------- */
+  function renderSummary(){
+    var todayAppts = appts.filter(function(a){ return a.date === todayYMD(); }).length;
+    var queue = demos.filter(function(d){ return !d.done; }).length;
+    var doneToday = demos.filter(function(d){ return d.done && d.doneAt && localYMD(new Date(d.doneAt))===todayYMD(); }).length;
+
+    var parts = [];
+    parts.push("<b>"+todayAppts+"</b> "+(todayAppts===1?"cita hoy":"citas hoy"));
+    parts.push("<b>"+queue+"</b> en cola");
+    if(doneToday>0) parts.push("<b>"+doneToday+"</b> "+(doneToday===1?"demo completada hoy":"demos completadas hoy"));
+    $("summary").innerHTML = parts.join(" · ");
+  }
+
+  /* ---------- tabs ---------- */
+  function switchTab(tab){
+    var isA = tab === "agenda";
+    $("tab-agenda").setAttribute("aria-selected", isA?"true":"false");
+    $("tab-demos").setAttribute("aria-selected", isA?"false":"true");
+    $("view-agenda").hidden = !isA;
+    $("view-demos").hidden = isA;
+    // re-trigger entry animation
+    var v = isA ? $("view-agenda") : $("view-demos");
+    v.style.animation = "none"; void v.offsetWidth; v.style.animation = "";
+  }
+  $("tab-agenda").addEventListener("click", function(){ switchTab("agenda"); });
+  $("tab-demos").addEventListener("click", function(){ switchTab("demos"); });
+
+  /* ---------- init ---------- */
+  (async function init(){
+    setStatus(SYNC ? "connecting" : "local");
+    renderAgenda(); renderDemos(); renderSummary();
+    await loadAll();
+    renderAgenda(); renderDemos(); renderSummary();
+    if(SYNC){ subscribeRealtime(); }
+  })();
+})();
+</script>
+</body>
+</html>

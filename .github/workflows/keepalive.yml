@@ -1,0 +1,24 @@
+name: Supabase keepalive
+
+# El plan gratuito de Supabase pausa el proyecto tras ~7 días sin actividad.
+# Este workflow hace una petición de lectura cada día para mantenerlo despierto.
+# Se ejecuta solo (cron) y también puedes lanzarlo a mano desde la pestaña "Actions".
+
+on:
+  schedule:
+    - cron: '17 6 * * *'    # cada día ~06:17 UTC
+  workflow_dispatch:         # botón para ejecutarlo manualmente
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST (keep project awake)
+        run: |
+          # Clave "anon public" (es pública por diseño, la misma que va en index.html).
+          KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6cXljZmdib21odmJnbWRsbXNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1Nzc1MDIsImV4cCI6MjA5ODE1MzUwMn0.7B6e7RIimOe52hSLROfKf1NCMZQGi3DVDgbPZ2p3nyA"
+          URL="https://lzqycfgbomhvbgmdlmsm.supabase.co/rest/v1/demos?select=id&limit=1"
+          CODE=$(curl -sS -o /dev/null -w "%{http_code}" "$URL" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          echo "Supabase respondió: HTTP $CODE"
+          # 200 = OK. Cualquier respuesta del proyecto ya cuenta como actividad.
+          if [ "$CODE" -ge 500 ]; then exit 1; fi
